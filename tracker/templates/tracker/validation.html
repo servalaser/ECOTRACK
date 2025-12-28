@@ -1,0 +1,158 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Validation des Enquêtes - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h4 class="mb-0"><i class="fas fa-clipboard-check"></i> Validation des Enquêtes</h4>
+    </div>
+    <div class="card-body">
+        <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#en_attente">
+                    <i class="fas fa-clock"></i> En attente ({{ enquetes_en_attente|length }})
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#approuvees">
+                    <i class="fas fa-check-circle"></i> Approuvées ({{ enquetes_approuvees|length }})
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#rejetees">
+                    <i class="fas fa-times-circle"></i> Rejetées ({{ enquetes_rejetees|length }})
+                </a>
+            </li>
+        </ul>
+        
+        <div class="tab-content">
+            <!-- En attente -->
+            <div class="tab-pane fade show active" id="en_attente">
+                {% if enquetes_en_attente %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Enquêteur</th>
+                                <th>Répondants</th>
+                                <th>Dépenses</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in enquetes_en_attente %}
+                            <tr>
+                                <td>{{ data.enquete.date_enquete|date:"d/m/Y" }}</td>
+                                <td>{{ data.enquete.enqueteur.nom_complet }}</td>
+                                <td><span class="badge bg-info">{{ data.nb_repondants }}</span></td>
+                                <td><span class="badge bg-success">{{ data.nb_depenses }}</span></td>
+                                <td>
+                                    <a href="{% url 'detail_enquete' data.enquete.id %}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                    <form method="post" action="{% url 'approuver_enquete' data.enquete.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i> Approuver
+                                        </button>
+                                    </form>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#rejetModal{{ data.enquete.id }}">
+                                        <i class="fas fa-times"></i> Rejeter
+                                    </button>
+                                    
+                                    <!-- Modal Rejet -->
+                                    <div class="modal fade" id="rejetModal{{ data.enquete.id }}">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Rejeter l'enquête</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form method="post" action="{% url 'rejeter_enquete' data.enquete.id %}">
+                                                    {% csrf_token %}
+                                                    <div class="modal-body">
+                                                        <label>Motif du rejet :</label>
+                                                        <textarea name="motif" class="form-control" required></textarea>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                        <button type="submit" class="btn btn-danger">Rejeter</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">Aucune enquête en attente</div>
+                {% endif %}
+            </div>
+            
+            <!-- Approuvées -->
+            <div class="tab-pane fade" id="approuvees">
+                {% if enquetes_approuvees %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Enquêteur</th>
+                                <th>Validée par</th>
+                                <th>Date validation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enquete in enquetes_approuvees %}
+                            <tr>
+                                <td>{{ enquete.date_enquete|date:"d/m/Y" }}</td>
+                                <td>{{ enquete.enqueteur.nom_complet }}</td>
+                                <td>{{ enquete.validee_par }}</td>
+                                <td>{{ enquete.date_validation|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">Aucune enquête approuvée</div>
+                {% endif %}
+            </div>
+            
+            <!-- Rejetées -->
+            <div class="tab-pane fade" id="rejetees">
+                {% if enquetes_rejetees %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Enquêteur</th>
+                                <th>Motif</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enquete in enquetes_rejetees %}
+                            <tr>
+                                <td>{{ enquete.date_enquete|date:"d/m/Y" }}</td>
+                                <td>{{ enquete.enqueteur.nom_complet }}</td>
+                                <td>{{ enquete.motif_rejet }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">Aucune enquête rejetée</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

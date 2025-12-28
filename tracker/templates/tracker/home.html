@@ -1,0 +1,123 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Accueil - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4 text-white fw-bold mb-3">
+        <i class="fas fa-chart-line"></i> EcoTrack Local
+    </h1>
+    <p class="lead text-white">
+        Système participatif de suivi des coûts de vie des jeunes de YAOUNDE
+    </p>
+</div>
+
+<!-- Statistiques -->
+<div class="row mb-5">
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon text-primary">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-number">{{ total_enqueteurs }}</div>
+            <div class="stat-label">Enquêteurs</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon text-success">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-number">{{ total_enquetes }}</div>
+            <div class="stat-label">Enquêtes</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon text-warning">
+                <i class="fas fa-user-friends"></i>
+            </div>
+            <div class="stat-number">{{ total_repondants }}</div>
+            <div class="stat-label">Répondants</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon text-danger">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="stat-number">{{ total_depenses }}</div>
+            <div class="stat-label">Dépenses</div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions principales -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-plus-circle"></i> Démarrer une nouvelle enquête
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-clipboard-check fa-5x text-primary mb-4"></i>
+                <p class="lead">Commencez la collecte de données terrain</p>
+                <a href="{% url 'enqueteur_create' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-play"></i> Commencer
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Visualiser les données
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-chart-pie fa-5x text-success mb-4"></i>
+                <p class="lead">Consultez les statistiques et graphiques</p>
+                <a href="{% url 'dashboard' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-eye"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Informations projet -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> À propos du projet
+            </div>
+            <div class="card-body">
+                <h5>Objectifs</h5>
+                <ul>
+                    <li>Collecter des données réelles sur les coûts de transport, logement, restauration et services</li>
+                    <li>Créer un observatoire économique participatif pour les étudiants</li>
+                    <li>Analyser les variations de prix par quartier</li>
+                    <li>Détecter les anomalies et valeurs aberrantes</li>
+                </ul>
+                
+                <h5 class="mt-4">Exigences de collecte</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul>
+                            <li><strong>15 relevés minimum</strong> par enquêteur</li>
+                            <li>Collecte dans <strong>au moins 2 quartiers</strong></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul>
+                            <li><strong>3 photos justificatives</strong> minimum</li>
+                            <li><strong>Journal de terrain</strong> obligatoire</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

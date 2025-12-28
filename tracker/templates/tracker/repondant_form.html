@@ -1,0 +1,46 @@
+{% extends 'tracker/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Nouveau Répondant - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Info Enquête -->
+        <div class="card mb-3">
+            <div class="card-body bg-light">
+                <h5><i class="fas fa-clipboard text-info"></i> Enquête en cours</h5>
+                <p class="mb-0">
+                    <strong>Date :</strong> {{ enquete.date_enquete }} | 
+                    <strong>Heure :</strong> {{ enquete.heure_debut }} |
+                    <strong>Enquêteur :</strong> {{ enquete.enqueteur.nom_complet }}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Formulaire Répondant -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-user"></i> Section 2 : Identification du Répondant</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Ces informations permettent de caractériser le répondant. Le nom est optionnel pour garantir l'anonymat.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-arrow-right"></i> Passer aux dépenses
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

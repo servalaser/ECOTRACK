@@ -1,0 +1,127 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Détail Enquête - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h4 class="mb-0"><i class="fas fa-clipboard-list"></i> Détail de l'Enquête</h4>
+    </div>
+    <div class="card-body">
+        <h5>Informations Enquête</h5>
+        <table class="table table-bordered">
+            <tr>
+                <th>Enquêteur</th>
+                <td>{{ enquete.enqueteur.nom_complet }} ({{ enquete.enqueteur.matricule }})</td>
+            </tr>
+            <tr>
+                <th>Date</th>
+                <td>{{ enquete.date_enquete|date:"d/m/Y" }} à {{ enquete.heure_debut|time:"H:i" }}</td>
+            </tr>
+            <tr>
+                <th>Statut</th>
+                <td>
+                    {% if enquete.statut == 'en_attente' %}
+                        <span class="badge bg-warning">{{ enquete.get_statut_display }}</span>
+                    {% elif enquete.statut == 'approuvee' %}
+                        <span class="badge bg-success">{{ enquete.get_statut_display }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ enquete.get_statut_display }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+        
+        <h5 class="mt-4">Répondants et Dépenses</h5>
+        {% for data in repondants_data %}
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <strong>Répondant {{ forloop.counter }} :</strong> {{ data.repondant }}
+            </div>
+            <div class="card-body">
+                {% if data.depenses %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Quartier</th>
+                                <th class="text-end">Montant (FCFA)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dep in data.depenses %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">{{ dep.type_depense_display }}</span>
+                                </td>
+                                <td>{{ dep.description|truncatewords:10 }}</td>
+                                <td>{{ dep.quartier }}</td>
+                                <td class="text-end">
+                                    <strong>{{ dep.montant|floatformat:2 }}</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Aucune dépense enregistrée
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if not repondants_data %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Aucun répondant pour cette enquête
+        </div>
+        {% endif %}
+        
+        <div class="mt-4">
+            <a href="{% url 'liste_validation' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            
+            {% if enquete.statut == 'en_attente' %}
+            <form method="post" action="{% url 'approuver_enquete' enquete.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Approuver
+                </button>
+            </form>
+            
+            <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejetModal">
+                <i class="fas fa-times"></i> Rejeter
+            </button>
+            
+            <!-- Modal Rejet -->
+            <div class="modal fade" id="rejetModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Rejeter l'enquête</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="post" action="{% url 'rejeter_enquete' enquete.id %}">
+                            {% csrf_token %}
+                            <div class="modal-body">
+                                <label>Motif du rejet :</label>
+                                <textarea name="motif" class="form-control" rows="3" required></textarea>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-danger">Rejeter</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

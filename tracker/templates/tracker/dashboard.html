@@ -1,0 +1,183 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Dashboard - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="fas fa-chart-bar"></i> Tableau de Bord</h4>
+    </div>
+    <div class="card-body">
+        <div class="d-flex justify-content-between mb-4">
+            <h4>Statistiques générales</h4>
+            <div>
+                <a href="{% url 'export_toutes_depenses' %}" class="btn btn-success">
+                    <i class="fas fa-file-excel"></i> Export Toutes les dépenses
+                </a>
+                <a href="{% url 'export_synthese' %}" class="btn btn-info">
+                    <i class="fas fa-chart-pie"></i> Export Synthèse
+                </a>
+            </div>
+        </div>
+        <!-- Statistiques globales -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-number">{{ stats.total_depenses }}</div>
+                    <div class="stat-label">Dépenses enregistrées</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number">{{ stats.total_repondants }}</div>
+                    <div class="stat-label">Répondants</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-number">{{ stats.montant_total|floatformat:0 }}</div>
+                    <div class="stat-label">FCFA collectés</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Graphiques -->
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Montant moyen par type de dépense</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="graphTypeDepense"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Top 10 Quartiers (Montant moyen)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="graphQuartiers"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Évolution des dépenses dans le temps</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="graphTemps"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tableau statistiques détaillées -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Statistiques par type de dépense</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th class="text-end">Nombre</th>
+                                        <th class="text-end">Moyenne (FCFA)</th>
+                                        <th class="text-end">Min (FCFA)</th>
+                                        <th class="text-end">Max (FCFA)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dep in depenses_par_type %}
+                                    <tr>
+                                        <td><strong>{{ dep.get_type_depense_display }}</strong></td>
+                                        <td class="text-end">{{ dep.nombre }}</td>
+                                        <td class="text-end">{{ dep.moyenne|floatformat:2 }}</td>
+                                        <td class="text-end">{{ dep.min|floatformat:2 }}</td>
+                                        <td class="text-end">{{ dep.max|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Graphique 1: Types de dépenses
+    var dataTypes = [{
+        x: {{ types_labels|safe }},
+        y: {{ types_values|safe }},
+        type: 'bar',
+        marker: {
+            color: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444']
+        }
+    }];
+    
+    var layoutTypes = {
+        yaxis: {title: 'Montant moyen (FCFA)'},
+        margin: {t: 20, b: 100}
+    };
+    
+    Plotly.newPlot('graphTypeDepense', dataTypes, layoutTypes, {responsive: true});
+    
+    // Graphique 2: Quartiers
+    var dataQuartiers = [{
+        x: {{ quartiers_labels|safe }},
+        y: {{ quartiers_values|safe }},
+        type: 'bar',
+        marker: {color: '#10b981'}
+    }];
+    
+    var layoutQuartiers = {
+        yaxis: {title: 'Montant moyen (FCFA)'},
+        margin: {t: 20, b: 100}
+    };
+    
+    Plotly.newPlot('graphQuartiers', dataQuartiers, layoutQuartiers, {responsive: true});
+    
+    // Graphique 3: Évolution temporelle
+    var dataTemps = [{
+        x: {{ dates_labels|safe }},
+        y: {{ dates_values|safe }},
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: {color: '#3b82f6', width: 3},
+        marker: {size: 8}
+    }];
+    
+    var layoutTemps = {
+        yaxis: {title: 'Montant total (FCFA)'},
+        xaxis: {title: 'Date'},
+        margin: {t: 20, b: 100}
+    };
+    
+    Plotly.newPlot('graphTemps', dataTemps, layoutTemps, {responsive: true});
+</script>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Comparaison - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="fas fa-balance-scale"></i> Comparaison entre Quartiers</h4>
+    </div>
+    <div class="card-body">
+        <!-- Formulaire de sélection -->
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label">Quartier 1</label>
+                <select name="quartier1" class="form-select" required>
+                    <option value="">-- Sélectionner --</option>
+                    {% for q in quartiers %}
+                    <option value="{{ q }}" {% if q == quartier1 %}selected{% endif %}>{{ q }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">Quartier 2</label>
+                <select name="quartier2" class="form-select" required>
+                    <option value="">-- Sélectionner --</option>
+                    {% for q in quartiers %}
+                    <option value="{{ q }}" {% if q == quartier2 %}selected{% endif %}>{{ q }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">Type de dépense</label>
+                <select name="type_depense" class="form-select">
+                    <option value="all" {% if type_depense == 'all' %}selected{% endif %}>Tous les types</option>
+                    {% for code, nom in types_depenses %}
+                    <option value="{{ code }}" {% if code == type_depense %}selected{% endif %}>{{ nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Comparer
+                </button>
+            </div>
+        </form>
+        
+        {% if stats_q1 and stats_q2 %}
+        <!-- Résultats de la comparaison -->
+        <div class="row">
+            <!-- Statistiques Quartier 1 -->
+            <div class="col-md-6 mb-4">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">{{ quartier1 }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Nombre de dépenses</td>
+                                <td class="text-end"><strong>{{ stats_q1.nombre }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Montant moyen</td>
+                                <td class="text-end"><strong>{{ stats_q1.moyenne|floatformat:2 }} FCFA</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Montant minimum</td>
+                                <td class="text-end">{{ stats_q1.min|floatformat:2 }} FCFA</td>
+                            </tr>
+                            <tr>
+                                <td>Montant maximum</td>
+                                <td class="text-end">{{ stats_q1.max|floatformat:2 }} FCFA</td>
+                            </tr>
+                            <tr>
+                                <td>Montant total</td>
+                                <td class="text-end">{{ stats_q1.total|floatformat:2 }} FCFA</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistiques Quartier 2 -->
+            <div class="col-md-6 mb-4">
+                <div class="card border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">{{ quartier2 }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Nombre de dépenses</td>
+                                <td class="text-end"><strong>{{ stats_q2.nombre }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Montant moyen</td>
+                                <td class="text-end"><strong>{{ stats_q2.moyenne|floatformat:2 }} FCFA</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Montant minimum</td>
+                                <td class="text-end">{{ stats_q2.min|floatformat:2 }} FCFA</td>
+                            </tr>
+                            <tr>
+                                <td>Montant maximum</td>
+                                <td class="text-end">{{ stats_q2.max|floatformat:2 }} FCFA</td>
+                            </tr>
+                            <tr>
+                                <td>Montant total</td>
+                                <td class="text-end">{{ stats_q2.total|floatformat:2 }} FCFA</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Graphique de comparaison -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Comparaison des montants moyens par type</h5>
+            </div>
+            <div class="card-body">
+                <div id="graphComparaison"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if stats_q1 and stats_q2 %}
+<script>
+    var trace1 = {
+        x: {{ types_labels|safe }},
+        y: {{ values_q1|safe }},
+        name: '{{ quartier1 }}',
+        type: 'bar',
+        marker: {color: '#3b82f6'}
+    };
+    
+    var trace2 = {
+        x: {{ types_labels|safe }},
+        y: {{ values_q2|safe }},
+        name: '{{ quartier2 }}',
+        type: 'bar',
+        marker: {color: '#10b981'}
+    };
+    
+    var data = [trace1, trace2];
+    
+    var layout = {
+        barmode: 'group',
+        yaxis: {title: 'Montant moyen (FCFA)'},
+        margin: {t: 20, b: 100}
+    };
+    
+    Plotly.newPlot('graphComparaison', data, layout, {responsive: true});
+</script>
+{% endif %}
+{% endblock %}

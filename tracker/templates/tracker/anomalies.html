@@ -1,0 +1,188 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Détection d'Anomalies - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Détection d'Anomalies</h4>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> 
+            Cette page détecte automatiquement les valeurs aberrantes en utilisant la méthode des quartiles (IQR).
+            Une valeur est considérée comme aberrante si elle est en dehors de l'intervalle [Q1 - 1.5×IQR, Q3 + 1.5×IQR].
+        </div>
+        
+        <!-- Statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-number">{{ total_anomalies }}</div>
+                    <div class="stat-label">Anomalies détectées</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon text-danger">
+                        <i class="fas fa-copy"></i>
+                    </div>
+                    <div class="stat-number">{{ total_doublons }}</div>
+                    <div class="stat-label">Doublons potentiels</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Anomalies détectées automatiquement -->
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Valeurs aberrantes détectées ({{ total_anomalies }})</h5>
+            </div>
+            <div class="card-body">
+                {% if anomalies_detectees %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Quartier</th>
+                                <th>Montant</th>
+                                <th>Raison</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for anomalie in anomalies_detectees %}
+                            <tr>
+                                <td>{{ anomalie.type }}</td>
+                                <td>{{ anomalie.quartier }}</td>
+                                <td><strong>{{ anomalie.montant }} FCFA</strong></td>
+                                <td><small class="text-muted">{{ anomalie.raison }}</small></td>
+                                <td>
+                                    <form method="post" action="{% url 'marquer_anomalie' anomalie.depense.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="type_anomalie" value="valeur_aberrante">
+                                        <input type="hidden" name="description" value="{{ anomalie.raison }}">
+                                        <button type="submit" class="btn btn-sm btn-warning" title="Marquer comme anomalie">
+                                            <i class="fas fa-flag"></i>
+                                        </button>
+                                    </form>
+                                    
+                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ anomalie.depense.id }}" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    
+                                    <!-- Modal de confirmation -->
+                                    <div class="modal fade" id="deleteModal{{ anomalie.depense.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Confirmer la suppression</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Êtes-vous sûr de vouloir supprimer cette dépense ?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                    <form method="post" action="{% url 'invalider_depense' anomalie.depense.id %}">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="confirmation" value="oui">
+                                                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> Aucune anomalie statistique détectée
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Doublons potentiels -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">Doublons potentiels ({{ total_doublons }})</h5>
+            </div>
+            <div class="card-body">
+                {% if doublons %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle"></i> 
+                    Ces dépenses ont les mêmes caractéristiques (même répondant, type, montant et date)
+                </div>
+                {% for groupe in doublons %}
+                <div class="card mb-3 border-warning">
+                    <div class="card-body">
+                        <h6>Groupe de {{ groupe|length }} dépenses identiques</h6>
+                        <ul class="list-unstyled">
+                            {% for dep in groupe %}
+                            <li>
+                                <i class="fas fa-circle text-warning"></i> 
+                                {{ dep.get_type_depense_display }} - {{ dep.montant }} FCFA - {{ dep.date_depense|date:"d/m/Y" }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> Aucun doublon détecté
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Anomalies enregistrées -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Anomalies enregistrées</h5>
+            </div>
+            <div class="card-body">
+                {% if anomalies_enregistrees %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Statut</th>
+                                <th>Détectée par</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ano in anomalies_enregistrees %}
+                            <tr>
+                                <td><span class="badge bg-warning">{{ ano.get_type_anomalie_display }}</span></td>
+                                <td>{{ ano.description }}</td>
+                                <td><span class="badge bg-info">{{ ano.get_statut_display }}</span></td>
+                                <td>{{ ano.detectee_par }}</td>
+                                <td>{{ ano.date_detection|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Aucune anomalie enregistrée manuellement
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

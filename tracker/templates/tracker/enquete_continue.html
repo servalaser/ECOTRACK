@@ -1,0 +1,44 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Continuer l'enquête - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-check-circle"></i> Dépenses enregistrées avec succès !</h4>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-clipboard-check fa-5x text-success mb-4"></i>
+                
+                <h5>Progression de l'enquête</h5>
+                <p class="lead">Vous avez interrogé <strong>{{ nombre_repondants }}</strong> répondant(s)</p>
+                <p class="text-muted">Nombre de relevés : {{ nombre_repondants }} × 4 = <strong>{{ nombre_repondants|add:"0"|add:"0"|add:"0"|add:"0" }}</strong> dépenses</p>
+                
+                <div class="alert alert-info mt-4">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Rappel :</strong> Minimum 15 relevés par enquêteur (environ 4 répondants)
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'repondant_create' enquete.id %}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-user-plus"></i><br>
+                            Ajouter un autre répondant
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'liste_enquetes' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-flag-checkered"></i><br>
+                            Terminer l'enquête
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

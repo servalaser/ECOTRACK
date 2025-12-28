@@ -1,0 +1,60 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Liste des Enquêtes - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="fas fa-list"></i> Liste de toutes les enquêtes</h4>
+    </div>
+    <div class="card-body">
+        {% if enquetes_data %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Enquêteur</th>
+                        <th>Matricule</th>
+                        <th class="text-center">Répondants</th>
+                        <th class="text-center">Dépenses</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in enquetes_data %}
+                    <tr>
+                        <td>{{ data.enquete.date_enquete|date:"d/m/Y" }}</td>
+                        <td>{{ data.enquete.heure_debut|time:"H:i" }}</td>
+                        <td>{{ data.enquete.enqueteur.nom_complet }}</td>
+                        <td><span class="badge bg-primary">{{ data.enquete.enqueteur.matricule }}</span></td>
+                        <td class="text-center">
+                            <span class="badge bg-info">{{ data.nb_repondants }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-success">{{ data.nb_depenses }}</span>
+                        </td>
+                        <td class="text-center">  <!-- NOUVEAU -->
+                            <a href="{% url 'export_enquete' data.enquete.id %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning text-center">
+            <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+            <h5>Aucune enquête enregistrée</h5>
+            <p>Commencez par créer une nouvelle enquête</p>
+            <a href="{% url 'enqueteur_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouvelle enquête
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'tracker/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Nouvelle Enquête - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Info Enquêteur -->
+        <div class="card mb-3">
+            <div class="card-body bg-light">
+                <h5><i class="fas fa-user-check text-success"></i> Enquêteur</h5>
+                <p class="mb-0"><strong>{{ enqueteur.nom_complet }}</strong> ({{ enqueteur.matricule }})</p>
+            </div>
+        </div>
+        
+        <!-- Formulaire Enquête -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-clipboard-list"></i> Informations sur l'Enquête</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-arrow-right"></i> Ajouter un répondant
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

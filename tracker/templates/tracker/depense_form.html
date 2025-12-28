@@ -1,0 +1,119 @@
+{% extends 'tracker/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Relevés des Dépenses - EcoTrack Local{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <!-- Info Répondant -->
+        <div class="card mb-3">
+            <div class="card-body bg-light">
+                <h5><i class="fas fa-user-check text-success"></i> Répondant actuel</h5>
+                <p class="mb-0">
+                    <strong>{{ repondant }}</strong> - {{ repondant.age }} ans - {{ repondant.quartier_residence }}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Formulaire 4 Dépenses -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-wallet"></i> Section 3 : Les 4 Types de Dépenses</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Important :</strong> Remplissez les informations pour chacun des 4 types de dépenses (Transport, Logement, Restauration, Services)
+                </div>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- TRANSPORT -->
+                    <div class="card mb-4 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-bus"></i> 3.1 - TRANSPORT</h5>
+                            <small>Taxi, moto-taxi, bus, transport en commun...</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">{{ form.transport_description|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.transport_lieu|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.transport_quartier|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.transport_montant|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.transport_date|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.transport_commentaire|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.transport_photo|as_crispy_field }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- LOGEMENT -->
+                    <div class="card mb-4 border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-home"></i> 3.2 - LOGEMENT</h5>
+                            <small>Loyer mensuel, charges, eau, électricité...</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">{{ form.logement_description|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.logement_lieu|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.logement_quartier|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.logement_montant|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.logement_date|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.logement_commentaire|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.logement_photo|as_crispy_field }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- RESTAURATION -->
+                    <div class="card mb-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-utensils"></i> 3.3 - RESTAURATION</h5>
+                            <small>Repas, restaurant, maquis, marché, supermarché...</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">{{ form.restauration_description|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.restauration_lieu|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.restauration_quartier|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.restauration_montant|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.restauration_date|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.restauration_commentaire|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.restauration_photo|as_crispy_field }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SERVICES -->
+                    <div class="card mb-4 border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0"><i class="fas fa-wrench"></i> 3.4 - SERVICES</h5>
+                            <small>Coiffure, pressing, internet, santé, loisirs...</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">{{ form.services_description|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.services_lieu|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.services_quartier|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.services_montant|as_crispy_field }}</div>
+                                <div class="col-md-6 mb-3">{{ form.services_date|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.services_commentaire|as_crispy_field }}</div>
+                                <div class="col-md-12 mb-3">{{ form.services_photo|as_crispy_field }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check"></i> Enregistrer les 4 dépenses
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
